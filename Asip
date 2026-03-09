@@ -1,0 +1,247 @@
+Description: -
+
+Upsampling is the process of increasing the sampling rate of a signal by inserting additional data points between existing ones to enhance resolution or prepare it for further processing. Upsampling involves increasing the number of pixels in an image to improve its resolution or size, typically through interpolation techniques such as nearest-neighbor, bilinear, or bicubic interpolation.
+
+Downsampling in signal processing involves decreasing the sampling rate by selecting a subset of samples, often achieved through decimation to reduce computational load or storage requirements while preserving essential signal characteristics. Downsampling is the process of reducing the number of samples or pixels in an image or signal, often to decrease file size or computational complexity, typically achieved by discarding some of the original data points or averaging neighboring points.
+
+The Discrete Fourier Transform (DFT) in image processing is a mathematical technique used to convert spatial domain image data into frequency domain representations, revealing the frequency components present in the image. The Fast Fourier Transform (FFT) is an efficient algorithm used in digital signal processing and image processing to compute the Discrete Fourier Transform (DFT) or its inverse rapidly, significantly reducing computational complexity compared to traditional DFT methods.
+
+Code: -
+
+from PIL import Image
+
+from skimage.io import imread, imshow, show import numpy as np
+
+import matplotlib.pylab as pylab import numpy.fft as fp
+
+from skimage.color import rgb2gray im = Image.open('./stock/0.jpeg')
+
+im1 = im.resize((im.width*5,im.height*5),Image.NEAREST)
+
+im2 = im.resize((im.width//15,im.height//15),Image.LANCZOS) freq = fp.fft2(rgb2gray(im))
+
+pylab.subplot(2,2,1) pylab.imshow(im)
+
+pylab.title('Original Image',size=20)
+
+pylab.subplot(2,2,2)
+
+
+
+pylab.imshow(20*np.log10(0.01+np.abs(fp.fftshift(freq)))) pylab.title('DFT Spectrum',size=20)
+
+pylab.subplot(2,2,3) pylab.imshow(im1) pylab.title('Upscaled Image',size=20) pylab.subplot(2,2,4) pylab.imshow(im2)
+
+pylab.title('Downscaled Image',size=20) pylab.show()
+
+Conclusion: -
+
+In conclusion, this practical exercise has successfully demonstrated fundamental aspects of signal processing, focusing on both spatial and frequency domain manipulations. Through the implementation of upsampling and downsampling techniques on image or speech signals, I gained insight into the effects of increasing or decreasing signal resolution. Additionally, the utilization of the Fast Fourier Transform (FFT) showcased an efficient method for computing the Discrete Fourier Transform (DFT), enabling the analysis of signal frequency components. By exploring these concepts, I have acquired valuable hands-on experience in signal processing, laying a solid foundation for further exploration and application in diverse fields such as image and speech processing, communications, and audio engineering.
+
+*****PRACTICAL 2*********
+Description: -
+
+A triangle wave is a type of waveform characterized by a linear, continuous rise and fall in amplitude over time, resembling the shape of a triangle when plotted on a graph.
+
+A square wave is a type of waveform characterized by a rapid alternation between two distinct voltage levels, typically a high level and a low level, creating a square-shaped pattern when plotted on a graph.
+
+Correlation between signals refers to the degree of similarity or relationship between them, typically quantified by mathematical measures such as Pearson correlation coefficient or cross-correlation function, aiding in tasks like pattern recognition, signal processing, and data analysis.
+
+Mathematical Equation: -
+
+The correlation between two signals x(t) and y(t) can be computed using the cross- correlation function, which is defined as:
+
+𝐶𝑜𝑟𝑟(𝑥, 𝑦)(𝜏) = ∫+∞ 𝑥(𝑡) . 𝑦(𝑡 + 𝜏)𝑑𝑡
+
+where τ is the time shift, and x(t) and y(t) are the signals being correlated.
+
+Code: -
+
+import numpy as np
+
+import matplotlib.pyplot as plt from scipy import signal frequency = 1
+
+duration = 3
+
+sampling_rate = 1000
+
+num_samples = int(duration * sampling_rate)
+
+t = np.linspace(0, duration, num_samples, endpoint=False) triangle_signal = signal.sawtooth(2 * np.pi * frequency * t, width=0.5) plt.figure(figsize=(8, 4))
+
+plt.plot(t, triangle_signal, label='Triangle Signal')
+
+
+
+plt.xlabel('Time (s)') plt.ylabel('Amplitude')
+
+plt.title('3-Period Segment of Triangle Signal') 
+
+plt.xlim(0, 3 / frequency)
+
+plt.grid(True) plt.show()
+
+square_signal = np.sign(np.sin(2 * np.pi * frequency * t)) plt.figure(figsize=(8, 4))
+
+plt.plot(t, square_signal, label='Square Signal') plt.xlabel('Time (s)')
+
+plt.ylabel('Amplitude')
+
+plt.title('3-Period Segment of Square Signal') plt.xlim(0, 3 / frequency)
+
+plt.grid(True) plt.show()
+
+correlation = np.correlate(triangle_signal, square_signal, mode='full') plt.figure(figsize=(8, 4))
+
+plt.plot(correlation) plt.xlabel('Shift') plt.ylabel('Correlation')
+
+plt.title('Cross-correlation between Triangle and Square Signals') plt.grid(True)
+
+plt.show()
+
+Conclusion: -
+
+In conclusion, in this practical we effectively generated a triangle signal, plotted a three-period segment, and computed its correlation with a square signal. Through this exercise, I gained practical experience in signal generation, visualization, and correlation analysis—key components in signal processing.
+
+*********PRACTICAL 3************
+Description: -
+
+Convolution is a mathematical operation where a kernel or filter is applied to an image to compute the weighted sum of pixel values in a neighborhood around each pixel, used for tasks such as blurring, sharpening, edge detection, and feature extraction.
+
+Template matching is a technique used in image processing and computer vision to locate a specific sub-image, known as a template, within a larger image by comparing pixel values and finding areas where the template closely matches portions of the larger image, enabling tasks such as object detection, recognition, and tracking.
+
+Mathematical Equation: -
+
+The mathematical equation for convolution between two signals𝑓(𝑡) and 𝑔(𝑡) is denoted by
+
+(𝑓 ∗ 𝑔)(𝑡) and is defined as
+
+∞
+
+(𝑓 ∗ 𝑔)(𝑡) = ∫  𝑓(𝜏) . 𝑔(𝑡 − 𝜏)𝑑𝜏
+
+−∞
+
+This equation represents the integral of the product of the two signals 𝑓(𝜏) and 𝑔(𝑡 − 𝜏)
+
+w.r.t. 𝜏 .
+
+Code: -
+
+import numpy as np
+
+import matplotlib.pyplot as plt import skimage as ski
+
+from scipy.signal import convolve2d
+
+image = ski.color.rgb2gray(ski.io.imread('./stock/0.jpeg')) template = image[390:445,430:530]
+
+result = ski.feature.match_template(image,template) ij = np.unravel_index(np.argmax(result),result.shape) x,y = ij[::-1]
+
+plt.gray()
+
+fig1 = plt.figure(figsize=(16, 6))
+
+ax1 = plt.subplot(1, 3, 1)
+
+ax2 = plt.subplot(1, 3, 2)
+
+ax3 = plt.subplot(1, 3, 3, sharex=ax2, sharey=ax2) ax1.imshow(template, cmap=plt.cm.gray) ax1.set_title('template')
+
+ax2.imshow(image, cmap=plt.cm.gray) ax2.set_title('image') print(template.shape)
+
+htemp, wtemp = template.shape
+
+rect = plt.Rectangle((x, y), wtemp, htemp, edgecolor='r', facecolor='none') ax2.add_patch(rect)
+
+ax3.imshow(result) ax3.set_title('`match_template`\nresult') ax3.autoscale(False)
+
+ax3.plot(x, y, 'o', markeredgecolor='r', markerfacecolor='none', markersize=10) fig2 = plt.figure(figsize=(10,20))
+
+ax21 = plt.subplot(1,2,1)
+
+ax22 = plt.subplot(1,2,2, sharex=ax21,sharey=ax21) kernel = np.array([[0,1,0],[1,-4,1],[0,1,0]]) edged = np.clip(convolve2d(image,kernel),0,1) ax21.imshow(image,cmap=plt.cm.gray) ax21.set_title('Image') ax22.imshow(edged,cmap=plt.cm.gray) ax22.set_title('Convolved Image')
+
+plt.show()
+
+Conclusion: -
+
+To conclude, in this project I effectively addressed the fundamental aspects of signal processing, specifically through the implementation of convolution operation and template matching techniques on image data. Convolution allowed us to understand how signals interact, while template matching provided insights into pattern recognition in both audio and visual contexts.
+
+****PRACTICAL-04**&&&&
+A log transformation involves taking the logarithm of each pixel intensity value in an image. This transformation is useful for expanding the dynamic range of darker areas in an image, enhancing details that are otherwise difficult to discern, particularly in low-light conditions or when the image has a high dynamic range.
+
+A power-law transformation, also known as gamma correction, involves raising each pixel intensity value to a power (gamma value). This transformation allows for adjusting the overall brightness and contrast of an image. It is particularly useful for enhancing images with non-linear brightness characteristics or compensating for the nonlinear response of display devices.
+
+Contrast adjustment is a process in image processing that involves enhancing the visual difference between light and dark areas in an image, thereby increasing the perceived sharpness and clarity of details. This adjustment aims to expand the range of pixel intensity values across the image, making darker areas darker and lighter areas lighter, ultimately improving the overall visual quality and making objects within the image more distinguishable.
+
+Histogram equalization is a technique used in image processing to enhance the contrast of an image by redistributing the intensity values of pixels. It works by transforming the histogram of the image so that the cumulative distribution function (CDF) of pixel intensities becomes more uniform. This process effectively stretches the dynamic range of the image, making darker regions darker and lighter regions lighter, resulting in improved visual quality and enhanced details.
+
+Thresholding is a technique used in image processing to separate objects or regions within an image based on their pixel intensity values. It involves selecting a threshold value, and then classifying each pixel in the image as belonging to either the foreground or background based on whether its intensity value is above or below the threshold. This process effectively creates a binary image, where pixels above the threshold are typically set to one color (e.g., white) and pixels below the threshold are set to another color (e.g., black). Thresholding is commonly used for tasks such as image segmentation, object detection, and feature extraction.
+
+Halftoning is a technique used in image processing and printing to reproduce continuous-tone images using only two or a small number of colors, typically black and white, or a limited set of colors. It involves breaking down the continuous-tone image into a pattern of dots or other shapes,
+
+ 
+
+varying the size and spacing of these dots to simulate different shades of gray or colors. This process allows printers with limited color capabilities, such as black-and-white printers, to produce images that appear to have smooth gradients and tones.
+
+Mathematical Equation: -
+
+Log Transform: 𝑠 = 𝑐. log(1 + 𝑟), where 𝑟 is the input pixel intensity, 𝑠 is the transformed pixel intensity and 𝑐 is a constant to scale the output intensity.
+
+Power Transform: 𝑠 = 𝑐. 𝑟𝛾, where 𝑟 is the input pixel intensity value, 𝑠 is the transformed intensity pixel intensity value, 𝛾 is the gamma value, and 𝑐 is a constant to scale the output intensity.
+
+Code: -
+
+import numpy as np
+
+from skimage import exposure
+
+from skimage.color import rgb2gray from PIL import Image
+
+import matplotlib.pyplot as plt img = Image.open('./stock/0.jpeg') plt.figure(figsize=(14,20)) plt.subplot(3,3,1) plt.imshow(img,) plt.title('Original Image') plt.gray()
+
+#Log Transform plt.subplot(3,3,2)
+
+im = img.point(lambda i: 255*np.log(1+i/255)) plt.imshow(im)
+
+plt.title('Log Transformed') #Power Law Transform gamma=0.5 plt.subplot(3,3,3)
+
+im = img.point(lambda i: 255*(i/255)**gamma) plt.imshow(im)
+
+plt.title('Power Transformed')
+
+ 
+
+#Contrast Adjustments def contrast(c):
+
+return 0 if c < 70 else (255 if c >150 else(255*c - 19950)/50) plt.subplot(3,3,4)
+
+im = img.point(contrast) plt.imshow(im)
+
+plt.title('Contrast stretching Transformed') #Histogram Equalization
+
+img_eq = exposure.equalize_hist(rgb2gray(img))
+
+img_aeq = exposure.equalize_adapthist(rgb2gray(img),clip_limit=0.03) plt.subplot(3,3,5)
+
+im = img.point(lambda i: 255*np.log(1+i/255)) plt.imshow(img_eq)
+
+plt.title('Histogram Equalized Transformed') #Thresholding and Halftoning Operations plt.subplot(3,3,6)
+
+im = img.convert('L').point(lambda i: i > 90) plt.imshow(im, cmap='pink') plt.title('Thresholded')
+
+plt.subplot(3,3,7)
+
+im = img.convert('L')
+
+im = Image.fromarray(np.clip(im+np.random.randint(- 128,128,(im.height,im.width)),0,255).astype(np.uint8)).point(lambda i : i > 200)
+
+plt.imshow(im,cmap='pink') plt.title('Haltoned') plt.show()
+
+Conclusion: -
+
+ 
+
+In conclusion, in this practical we successfully achieved the aim of implementing various point/pixel intensity transformations in image processing. Through the development of a comprehensive program, we explored essential techniques including log and power-law transformations, contrast adjustments, histogram equalization, thresholding, and halftoning operations. By applying these transformations, we gained insights into how to enhance image quality, improve visibility of details, and manipulate image contrast effectively.
+
